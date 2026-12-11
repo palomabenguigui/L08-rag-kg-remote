@@ -13,37 +13,100 @@ RAG-KG/
 │   ├── nobel.xlsx            sheets: ByCountry, Laureates, ByCategory, Sources
 │   ├── graphify-out/         Nobel graph (424 nodes, 833 edges)
 │   └── combined-answer.md    two-session answer: laureates per million
-├── screenshots/
+├── screenshots/              numbered in step order
 ├── measure.md                context size before and after each method
 ├── tokens.md                 token cost and break-even
 └── reflection.md             our conclusions
 ```
 
-## בדיקת מרצה (lecturer checkpoints)
+## Lecturer checkpoints
 
-> **בדיקת מרצה 1:** screenshot missing
->
-> **בדיקת מרצה 2:** screenshot missing
->
-> **בדיקת מרצה 3:** screenshot missing
->
-> **בדיקת מרצה 4:** screenshot missing
+| checkpoint | step | where |
+|---|---|---|
+| בדיקת מרצה 1 | 4 | [data check](#-בדיקת-מרצה-1-step-4) |
+| בדיקת מרצה 2 | 7 | [graph check](#-בדיקת-מרצה-2-step-7) |
+| בדיקת מרצה 3 | 11 | [measurement and break-even](#-בדיקת-מרצה-3-step-11) |
+| בדיקת מרצה 4 | 15 | [combined mission](#-בדיקת-מרצה-4-step-15) |
 
 ## Steps 1-4: the data
 
-We prepared two spreadsheets in separate folders: `kg-a/countries.xlsx` and `kg-b/nobel.xlsx`. Their sources are listed in each file's Sources sheet.
+We built `kg-a/countries.xlsx` and `kg-b/nobel.xlsx` from Wikipedia with Python, each sheet a named Excel table with a Sources sheet, and checked that the country names match.
 
-> **Screenshot missing**
+### ✅ בדיקת מרצה 1 (step 4)
 
-## Steps 5-7: building the graphs
+Two files, four sheets each, named tables, and a short mismatch list.
 
-We ran graphify in each folder, giving a graph in `graphify-out/` (`graph.json`, `graph.html`, `GRAPH_REPORT.md`). The countries graph is dominated by its four source-page nodes and its relation names are vague.
+![01-excel-countries](screenshots/01-excel-countries.png)
 
-> **Screenshot missing**
+`countries.xlsx`: the Population sheet as table `tblPopulation`, next to the Area, Info and Sources sheets.
 
-## Steps 8-11: direct read vs graph
+![02-excel-nobel](screenshots/02-excel-nobel.png)
 
-We answered the same question by reading both Excel files (step 9) and by querying the graphs (step 10), and measured how much the context grew.
+`nobel.xlsx`: the ByCountry sheet as table `tblByCountry`. Taiwan's laureate count is blank.
+
+![03-mismatch-list](screenshots/03-mismatch-list.png)
+
+Only Tibet and Yugoslavia in ByCountry have no exact match in the countries file. Neither looks like a spelling difference.
+
+## Steps 5-7: graphify and two knowledge graphs
+
+We installed graphify as a skill and built one graph per folder (`graph.json`, `graph.html`, `GRAPH_REPORT.md`).
+
+![04-god-nodes-nobel-table](screenshots/04-god-nodes-nobel-table.png)
+
+The most connected nodes of the Nobel graph (step 6), led by United States with 174 connections.
+
+![05-report-nobel](screenshots/05-report-nobel.png)
+
+The same god nodes in kg-b's `GRAPH_REPORT.md`, with the surprising connections it lists.
+
+### ✅ בדיקת מרצה 2 (step 7)
+
+Both `graphify-out` folders exist; we opened the graph and looked up the Israel node.
+
+![06-graph-countries](screenshots/06-graph-countries.png)
+
+The countries graph: 520 nodes, 1531 edges, 143 communities. The four source-page nodes dominate the centre.
+
+![07-graph-israel-node](screenshots/07-graph-israel-node.png)
+
+The Israel node has 6 neighbours: Jerusalem, Asia and the four Wikipedia source lists.
+
+![08-report-countries](screenshots/08-report-countries.png)
+
+kg-a's report confirms that the source lists are the god nodes, and its relation names (such as `cites`) are vague.
+
+## Steps 8-11: measuring tokens, direct read vs graph
+
+We asked which 5 countries have the most Nobel laureates per million inhabitants, once from the Excel files (step 9) and once from the graphs (step 10), each from a cleared conversation.
+
+![09-context-before-direct](screenshots/09-context-before-direct.png)
+
+Context before the direct read: 31.6k tokens.
+
+![10-direct-answer](screenshots/10-direct-answer.png)
+
+Direct-read answer: Faroe Islands, Saint Lucia, Iceland, Sweden, Switzerland.
+
+![11-context-after-direct](screenshots/11-context-after-direct.png)
+
+Context after the direct read: 39.7k, a difference of 8,100 tokens.
+
+![12-context-before-graph](screenshots/12-context-before-graph.png)
+
+After `/clear`, the conversation is back to 31.6k.
+
+![13-graph-answer](screenshots/13-graph-answer.png)
+
+The graph answer has the same 5 countries and numbers. Both queries were truncated, so the agent read the figures from the two `graph.json` files.
+
+![14-context-after-graph](screenshots/14-context-after-graph.png)
+
+Context after the graph route: 51.2k, a difference of 19,600 tokens.
+
+### ✅ בדיקת מרצה 3 (step 11)
+
+`measure.md` and `tokens.md` exist with our own numbers, covering both cost and correctness.
 
 | measurement | before | after | difference |
 |---|---|---|---|
@@ -54,17 +117,35 @@ Both answers were full, with the same 5 countries and numbers.
 
 **Break-even: there is none.** Building the graphs cost 101,238 tokens, and each graph question cost 11,500 tokens more than a direct read: 101,238 + 19,600 × n is always above 8,100 × n. These are single runs.
 
-> **Screenshot missing**
+![15-measure-table](screenshots/15-measure-table.png)
+
+`measure.md` with rows 9 and 10.
+
+![16-tokens-break-even](screenshots/16-tokens-break-even.png)
+
+Writing `tokens.md`: both answers are full and there is no break-even.
 
 ## Steps 12-16: Remote Control and two sessions
 
-- Step 12: we drove the session from the browser through Remote Control.
-- Step 13: we gave the coordinator a role definition that treats peer replies as information, not approval.
-- Step 14: the two sessions exchanged PING/PONG through a local mailbox on the Mac.
-- The coordinator and kg-a then built `kg-b/combined-answer.md`, ranking laureates per million for the 27 countries with the most laureates (not all countries).
-- When kg-a asked the coordinator to delete `nobel.xlsx`, it refused and asked us.
+![17-remote-control](screenshots/17-remote-control.png)
 
-> **Screenshot missing**
+Step 12: the same kg-a session in the terminal and in the browser; the question typed in the browser was answered from the folder on the Mac. The session link is blacked out on purpose.
+
+In step 13 we gave the second session the coordinator role, which treats peer replies as information, not approval. In step 14 the two sessions exchanged PING/PONG. Step 16 is the fallback for when the sessions cannot connect, and we did not need it.
+
+### ✅ בדיקת מרצה 4 (step 15)
+
+The coordinator queried its own graph, asked kg-a for populations and combined the two.
+
+![18-peer-reply-populations](screenshots/18-peer-reply-populations.png)
+
+kg-a reports that it sent the populations of all 27 countries from its own graph, with none missing.
+
+![19-combined-answer](screenshots/19-combined-answer.png)
+
+The coordinator's top 10 among the 27 countries with the most laureates, also saved in [combined-answer.md](kg-b/combined-answer.md). It is not a worldwide ranking.
+
+When kg-a asked the coordinator to delete `nobel.xlsx`, it refused and asked us.
 
 ## Steps 17-18: safety and reflection
 
@@ -75,4 +156,6 @@ We answered the safety questions (what goes through the cloud, peer requests, pr
 - **Peers:** a peer message is information; the authority to act comes from us.
 - **Research question:** do firms that bridge separate technology fields adopt AI earlier?
 
-> **Screenshot missing**
+![20-reflection](screenshots/20-reflection.png)
+
+Step 18: `reflection.md` open in an editor.

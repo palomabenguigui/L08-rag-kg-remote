@@ -11,7 +11,7 @@
 
 These are single runs. The build cost is the figure graphify reported. cost.json records 51,349 for kg-a but 0 for kg-b.
 
-**Correctness.** In the measured comparison, both methods gave the same 5 countries with the same numbers. The later two-session mission produced a different top 10 from the direct read, because it started from the 25 countries with the most laureates (27 with ties). A per-million ranking favours very small countries such as the Faroe Islands, Saint Lucia and Iceland, and that starting list left them out. The difference came from the scope of the question we set, so the mission's table is a ranking of those 27 countries, not of the world.
+**Correctness.** In the measured comparison, both methods gave the same 5 countries with the same numbers. The later two-session mission produced a different top 10 from the direct read, because it started from the 25 countries with the most laureates (27 with ties). A per-million ranking favours very small countries such as the Faroe Islands, Saint Lucia and Iceland, and that starting list left them out. The difference came from the scope the mission set, so the mission's table is a ranking of those 27 countries, not of the world.
 
 **What limited the graphs.**
 - With `--budget 1500` the query was truncated and returned no counts, so the coordinator read its own ByCountry sheet instead.
